@@ -754,14 +754,14 @@ WHERE Id = :UserInfo.getUserId()
 LIMIT 1
 ];
 List<Donor__c> donors = [
-SELECT Id, Name, Email__c, Account__c
+SELECT Id, Name, Email__c, Phone__c, Account__c
 FROM Donor__c
 WHERE Email__c = :currentUser.Email
 LIMIT 1
 ];
 if (donors.isEmpty() && currentUser.Contact != null && currentUser.Contact.AccountId != null) {
 donors = [
-SELECT Id, Name, Email__c, Account__c
+SELECT Id, Name, Email__c, Phone__c, Account__c
 FROM Donor__c
 WHERE Account__c = :currentUser.Contact.AccountId
 LIMIT 1
@@ -1158,8 +1158,20 @@ Integer.valueOf(parts[1]),
 Integer.valueOf(parts[2]),
 0
 );
-if (nowTime < institution.Active_Hours_Start__c ||
-nowTime > institution.Active_Hours_End__c) {
+            Boolean withinPickupHours;
+            if (institution.Active_Hours_Start__c <
+                institution.Active_Hours_End__c) {
+                withinPickupHours = nowTime >= institution.Active_Hours_Start__c &&
+                    nowTime < institution.Active_Hours_End__c;
+            } else if (institution.Active_Hours_Start__c >
+                       institution.Active_Hours_End__c) {
+                withinPickupHours = nowTime >= institution.Active_Hours_Start__c ||
+                    nowTime < institution.Active_Hours_End__c;
+            } else {
+                withinPickupHours = false;
+            }
+
+            if (!withinPickupHours) {
 throw new AuraHandledException('The institution is outside its active pickup hours.');
 }
 }
@@ -1182,13 +1194,22 @@ donation.Receiving_Institution__c = institution.Id;
 donation.Food_Category__c = request.category;
 donation.Quantity_Available__c = request.quantity;
 donation.Unit__c = request.unit;
+donation.Food_Donation_Status__c = 'Requested';
 donation.Pickup_Address__c = String.isBlank(request.pickupAddress)
 ? 'Self Drop-off at Institution'
 : request.pickupAddress.trim();
 donation.Available_Until__c = request.availableUntil;
-donation.Contact_Phone__c = request.contactPhone;
+donation.Contact_Phone__c = String.isBlank(request.contactPhone)
+? donor.Phone__c
+: request.contactPhone.trim();
 donation.Food_Description__c = request.description;
+try {
 insert donation;
+} catch (DmlException error) {
+throw new AuraHandledException(
+'Unable to save food donation: ' + error.getDmlMessage(0)
+);
+}
 return donation.Id;
 }
 @AuraEnabled

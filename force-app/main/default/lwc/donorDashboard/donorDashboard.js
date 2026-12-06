@@ -828,6 +828,7 @@ async handleFoodSubmit() {
         });
 
         this.foodMessage = 'Food donation submitted successfully.';
+        this.foodError = '';
         this.foodName = '';
         this.foodQuantity = '';
         this.foodHandoverMode = 'Self Drop-off at Institution';
@@ -837,13 +838,40 @@ async handleFoodSubmit() {
         this.foodDescription = '';
         this.selectedFoodInstitution = null;
         this.foodInstitutionId = '';
-        await refreshApex(this.wiredMyFoodResult);
-        await refreshApex(this.wiredNotificationsResult);
+
+        try {
+            await Promise.all([
+                refreshApex(this.wiredMyFoodResult),
+                refreshApex(this.wiredNotificationsResult)
+            ]);
+        } catch (refreshError) {
+            // The donation was already saved; a refresh failure must not
+            // incorrectly report that submission failed.
+            console.warn('Food donation saved, but refresh failed:', refreshError);
+        }
     } catch (error) {
-        this.foodError = error.body?.message || 'Unable to submit the food donation.';
+        console.error('Food donation submission failed:', error);
+        this.foodError = this.messageFromError(
+            error,
+            'Unable to submit the food donation.'
+        );
     } finally {
         this.foodSubmitting = false;
     }
+}
+
+messageFromError(error, fallback) {
+    const bodyMessage = error?.body?.message;
+    if (bodyMessage) return bodyMessage;
+
+    if (Array.isArray(error?.body)) {
+        const messages = error.body
+            .map((item) => item?.message)
+            .filter((message) => message);
+        if (messages.length) return messages.join('; ');
+    }
+
+    return error?.message || fallback;
 }
 
 handleLogout() {

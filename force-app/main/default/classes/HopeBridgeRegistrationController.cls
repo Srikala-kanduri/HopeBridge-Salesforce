@@ -27,14 +27,31 @@ public with sharing class HopeBridgeRegistrationController {
         try {
             Id ownerId = (Id) configuredOwnerId;
 
-            if (String.valueOf(ownerId).startsWith('005')) {
-                return ownerId;
+            if (!String.valueOf(ownerId).startsWith('005')) {
+                throw new AuraHandledException(
+                    'Configured HopeBridge Account owner must be a valid User ID.'
+                );
             }
 
-            throw new AuraHandledException(
-                'Configured HopeBridge Account owner must be a valid User ID.'
-            );
+            List<User> owners = [
+                SELECT Id, IsActive
+                FROM User
+                WHERE Id = :ownerId
+                LIMIT 1
+            ];
+
+            if (owners.isEmpty() || !owners[0].IsActive) {
+                throw new AuraHandledException(
+                    'Configured HopeBridge Account owner must be an active User.'
+                );
+            }
+
+            return owners[0].Id;
         } catch (Exception error) {
+            if (error instanceof AuraHandledException) {
+                throw error;
+            }
+
             throw new AuraHandledException(
                 'Configured HopeBridge Account owner is invalid.'
             );

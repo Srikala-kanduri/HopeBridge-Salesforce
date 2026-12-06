@@ -101,8 +101,17 @@ private class HopeBridgeRegistrationControllerTest {
 
     @IsTest
     static void testValidConfiguredAccountOwner() {
+        User activeOwner = [
+            SELECT Id
+            FROM User
+            WHERE IsActive = true
+            AND UserType = 'Standard'
+            AND UserRoleId != null
+            LIMIT 1
+        ];
+
         Id ownerId = HopeBridgeRegistrationController.resolveAccountOwner(
-            '005fj00000TikKzAAJ'
+            String.valueOf(activeOwner.Id)
         );
 
         User owner = [
@@ -111,7 +120,6 @@ private class HopeBridgeRegistrationControllerTest {
             WHERE Id = :ownerId
         ];
 
-        System.assertEquals('Srikala Kanduri', owner.Name);
         System.assert(owner.IsActive);
         System.assertEquals('Standard', owner.UserType);
         System.assertNotEquals(null, owner.UserRoleId);
