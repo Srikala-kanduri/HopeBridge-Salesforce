@@ -1,0 +1,78 @@
+
+<template>
+    <div class="homepage">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Give what is truly<br />needed</h1>
+                <p>
+                    Verified institutions post their current needs.
+                    You choose what fits your budget and track it to delivery.
+                </p>
+
+                <div class="hero-actions">
+    <button class="primary-btn" onclick={handleBrowseNeeds}>
+        Browse Needs
+    </button>
+
+    <button class="secondary-btn" onclick={handleInstitutionRegister}>
+        Register as Institution
+    </button>
+</div>
+            </div>
+
+            <div class="hero-image">
+    <img src={heroImageUrl} alt="Children sharing a meal at a community care centre" />
+</div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="steps">
+            <div class="step-card">
+                <span class="step-number">1</span>
+                <h3>Institutions post needs</h3>
+                <p>Verified by our admins first.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">2</span>
+                <h3>Donors choose</h3>
+                <p>Filter by budget, location, urgency.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">3</span>
+                <h3>Track delivery</h3>
+                <p>Pledged, confirmed, delivered, acknowledged.</p>
+            </div>
+        </section>
+
+        <!-- Impact Statistics -->
+        <section class="impact">
+            <div class="impact-item">
+                <h2>000</h2>
+                <p>Institutions verified</p>
+            </div>
+
+            <div class="impact-item">
+                <h2>000</h2>
+                <p>Needs fulfilled</p>
+            </div>
+
+            <div class="impact-item">
+                <h2>000</h2>
+                <p>Meals saved</p>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="cta">
+    <h2>Ready to make a gift that matters?</h2>
+    <button class="cta-btn" onclick={handleRegister}>
+        Register
+    </button>
+</section>
+
+    </div>
+</template>

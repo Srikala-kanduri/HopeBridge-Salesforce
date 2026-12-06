@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/Metadata"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+               type="HopeBridgeRegistrationSettings__mdt"
+               recordName="Default">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Owner_User_Id__c</field>
+        <value xsi:type="xsd:string">005fj00000TikKzAAJ</value>
+    </values>
+    <values>
+        <field>Donor_Profile_Id__c</field>
+        <value xsi:type="xsd:string">00efj00000ImHiXAAV</value>
+    </values>
+    <values>
+        <field>Institution_Profile_Id__c</field>
+        <value xsi:type="xsd:string">00efj00000ImI0HAAV</value>
+    </values>
+    <values>
+        <field>Pool_Account_Id__c</field>
+        <value xsi:type="xsd:string">001fj00002MtnOzAAJ</value>
+    </values>
+</CustomMetadata>

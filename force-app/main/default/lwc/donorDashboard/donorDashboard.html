@@ -1,0 +1,611 @@
+
+<template>
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">HopeBridge</div>
+                <button
+                    type="button"
+                    class="back-button"
+                    onclick={handleBack}
+                    title="Go back"
+                    aria-label="Go back">
+                    &#8592;
+                </button>
+            </div>
+
+<nav class="navigation">
+    <button class={dashboardNavClass} data-tab="dashboard"
+        onclick={handleNavigation}>Dashboard</button>
+
+    <button class={needsNavClass} data-tab="needs"
+        onclick={handleNavigation}>Browse Needs</button>
+
+    <button class={institutionsNavClass} data-tab="institutions"
+        onclick={handleNavigation}>Institutions</button>
+
+    <button class={foodNavClass} data-tab="food"
+        onclick={handleNavigation}>Donate Food</button>
+
+    <button class={donationsNavClass} data-tab="donations"
+        onclick={handleNavigation}>My Donations</button>
+
+    <button class={notificationsNavClass} data-tab="notifications"
+        onclick={handleNavigation}>Notifications</button>
+</nav>
+
+
+            <div class="sidebar-footer">
+                <button type="button" class="footer-link" data-tab="account" onclick={handleNavigation}>Donor Account</button>
+                <button type="button" class="footer-link" onclick={handleLogout}>Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+       
+        <main class="main-content">
+            <template if:true={isDashboard}>
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">DONOR PORTAL</p>
+                    <h1>Welcome, {donorName}</h1>
+                    <p class="subtitle">
+                        Here's an overview of your contributions and impact.
+                    </p>
+                </div>
+                <div class="avatar">{donorInitial}</div>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+                <template for:each={statistics} for:item="stat">
+                    <article class="stat-card" key={stat.label}>
+                        <div class="stat-icon">{stat.icon}</div>
+                        <p>{stat.label}</p>
+                        <h2>{stat.value}</h2>
+                    </article>
+                </template>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Make a Difference</h2>
+                        <p>Choose how you would like to contribute today.</p>
+                    </div>
+                </div>
+
+                <div class="actions-grid">
+                    <article class="action-card">
+                        <div class="action-icon">♡</div>
+                        <h3>Donate to a Need</h3>
+                        <p>Support verified institutions with essential resources.</p>
+                        <button class="primary-btn" data-tab="needs"
+    onclick={handleNavigation}>Browse Needs →</button>
+                    </article>
+
+                    <article class="action-card">
+                        <div class="action-icon">♧</div>
+                        <h3>Donate Surplus Food</h3>
+                        <p>Share surplus food with institutions that need it.</p>
+                        <button class="secondary-btn" data-tab="food"
+    onclick={handleNavigation}>Donate Food →</button>
+                    </article>
+                </div>
+            </section>
+
+            
+<section class="bottom-grid">
+    <article class="content-card">
+        <div class="section-heading">
+            <h2>Recent Activity</h2>
+        </div>
+
+        <template if:true={hasRecentActivity}>
+            <div class="activity-list">
+                <template for:each={recentActivity} for:item="item">
+                    <div class="activity-item" key={item.recordId}>
+                        <div>
+                            <h3>{item.name}</h3>
+                            <p>{item.institutionName}</p>
+                            <p>{item.donationType} · {item.status}</p>
+                        </div>
+                        <span>{item.donationDate}</span>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:false={hasRecentActivity}>
+            <div class="empty-state">
+                <span class="empty-icon">◷</span>
+                <h3>No activity yet</h3>
+                <p>Your donation activities will appear here.</p>
+            </div>
+        </template>
+    </article>
+
+    <article class="content-card">
+        <div class="section-heading">
+            <h2>Needs Near You</h2>
+        </div>
+
+        <template if:true={hasAvailableNeeds}>
+            <div class="needs-list">
+                <template for:each={availableNeeds} for:item="need">
+                    <div class="need-item" key={need.recordId}>
+                        <h3>{need.name}</h3>
+                        <p>{need.institutionName}</p>
+                        <p>{need.category} · {need.urgency}</p>
+                        <p>Remaining: {need.remainingQuantity}</p>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:false={hasAvailableNeeds}>
+            <div class="empty-state">
+                <span class="empty-icon">♡</span>
+                <h3>Discover opportunities</h3>
+                <p>Find institutions that need your support.</p>
+            </div>
+        </template>
+    </article>
+</section>
+
+
+           
+<footer class="footer">
+    Every contribution brings hope. Thank you for being part of HopeBridge.
+</footer>
+
+</template>
+
+
+<template if:true={isBrowseNeeds}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Browse Donation Needs</h1>
+            <p class="subtitle">
+                Find opportunities to support institutions.
+            </p>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Available Needs</h2>
+                <p>Explore resources currently needed by institutions.</p>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <lightning-input
+                type="search"
+                label="Search needs"
+                value={needsSearch}
+                onchange={handleNeedsSearch}>
+            </lightning-input>
+            <lightning-combobox
+                label="Category"
+                value={needsCategory}
+                options={categoryOptions}
+                onchange={handleNeedsCategory}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Urgency"
+                value={needsUrgency}
+                options={urgencyOptions}
+                onchange={handleNeedsUrgency}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Sort by"
+                value={needsSort}
+                options={sortOptions}
+                onchange={handleNeedsSort}>
+            </lightning-combobox>
+        </div>
+
+        <template if:true={needsLoading}>
+            <div class="empty-state">
+                <p>Loading available needs...</p>
+            </div>
+        </template>
+
+        <template if:true={needsError}>
+            <div class="empty-state">
+                <h3>Unable to load needs</h3>
+                <p>{needsError}</p>
+            </div>
+        </template>
+
+        <template if:false={needsLoading}>
+            <template if:false={needsError}>
+                <template if:true={hasAllAvailableNeeds}>
+                    <div class="needs-list">
+                        <template for:each={filteredNeeds} for:item="need">
+                            <article class="need-item" key={need.recordId}>
+                                <h3>{need.name}</h3>
+                                <p><strong>Institution:</strong> {need.institutionName}</p>
+                                <p><strong>Category:</strong> {need.category}</p>
+                                <p>{need.description}</p>
+                                <p><strong>Urgency:</strong> {need.urgency}</p>
+                                <p><strong>Remaining:</strong> {need.remainingQuantity} {need.unit}</p>
+                                <p><strong>Needed by:</strong> {need.neededBy}</p>
+                                <button
+    class="primary-btn"
+    data-need-id={need.recordId}
+    data-need-name={need.name}
+    data-need-institution={need.institutionName}
+    data-need-unit={need.unit}
+    data-need-remaining={need.remainingQuantity}
+    onclick={handleDonateClick}>
+    Donate Now →
+</button>
+                            </article>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:false={hasAllAvailableNeeds}>
+                    <div class="empty-state">
+                        <h3>No available needs right now</h3>
+                        <p>Please check again later for new opportunities.</p>
+                    </div>
+                </template>
+            </template>
+        </template>
+    </section>
+</template>
+
+
+<template if:true={isDonationForm}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Make a Donation</h1>
+            <p class="subtitle">Support an institution's requirement.</p>
+        </div>
+    </header>
+
+    <section class="content-card donation-form">
+        <h2>{selectedNeedName}</h2>
+        <p><strong>Institution:</strong> {selectedNeedInstitution}</p>
+
+        <template if:true={isMoneyDonation}>
+            <p class="pending-note">No payment gateway is configured. This records the donation as awaiting payment.</p>
+        </template>
+
+        <template if:false={isMoneyDonation}>
+        <label>Donation Quantity ({selectedNeedUnit})</label>
+        <input
+            type="number"
+            min="1"
+            value={donationQuantity}
+            onchange={handleQuantityChange}
+            placeholder="Enter quantity" />
+        <p class="remaining-note">Remaining requirement: {selectedNeedRemaining} {selectedNeedUnit}</p>
+        </template>
+
+        <label>Donation Type</label>
+<select
+    value={donationType}
+    onchange={handleDonationTypeChange}>
+    <option value="Goods">Goods</option>
+    <option value="Money">Money</option>
+</select>
+<template if:true={isMoneyDonation}>
+    <label>Donation Amount (₹)</label>
+    <input
+        type="number"
+        min="1"
+        value={donationAmount}
+        onchange={handleDonationAmountChange}
+        placeholder="Enter amount in rupees"/>
+
+    <label>Payment Method</label>
+    <select
+        value={donationPaymentMethod}
+        onchange={handlePaymentMethodChange}>
+        <option value="">Select payment method</option>
+        <template for:each={paymentOptions} for:item="method">
+            <option key={method.value} value={method.value}>{method.label}</option>
+        </template>
+    </select>
+</template>
+        <label>Description (Optional)</label>
+        <textarea
+            value={donationDescription}
+            onchange={handleDescriptionChange}
+            placeholder="Add a message about your donation">
+        </textarea>
+
+        <template if:true={donationError}>
+            <p class="error-message">{donationError}</p>
+        </template>
+
+        <template if:true={donationMessage}>
+            <p class="success-message">{donationMessage}</p>
+        </template>
+
+        <div class="form-actions">
+            <button class="secondary-btn" onclick={handleCancelDonation}>
+                Cancel
+            </button>
+
+            <button
+                class="primary-btn"
+                onclick={handleDonationSubmit}
+                disabled={isSubmitting}>
+                {submitButtonLabel}
+            </button>
+        </div>
+    </section>
+</template>
+
+
+
+<template if:true={isInstitutions}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Institutions</h1>
+            <p class="subtitle">Discover verified institutions registered with HopeBridge.</p>
+        </div>
+    </header>
+
+    <div class="filter-bar">
+        <lightning-input
+            type="search"
+            label="Search institutions"
+            value={institutionSearch}
+            onchange={handleInstitutionSearch}>
+        </lightning-input>
+        <lightning-combobox
+            label="Institution Type"
+            value={institutionTypeFilter}
+            options={institutionTypeOptions}
+            onchange={handleInstitutionType}>
+        </lightning-combobox>
+    </div>
+
+    <template if:true={institutionsLoading}>
+        <div class="empty-state"><p>Loading institutions...</p></div>
+    </template>
+    <template if:true={institutionsError}>
+        <div class="empty-state"><h3>Unable to load institutions</h3><p>{institutionsError}</p></div>
+    </template>
+    <template if:true={hasFilteredInstitutions}>
+        <div class="needs-list">
+            <template for:each={filteredInstitutions} for:item="institution">
+                <article class="need-item" key={institution.recordId}>
+                    <h3>{institution.name}</h3>
+                    <p><strong>Type:</strong> {institution.institutionType}</p>
+                    <p><strong>Location:</strong> {institution.city} {institution.state}</p>
+                    <p>{institution.description}</p>
+                    <p><strong>Active needs:</strong> {institution.activeNeeds}</p>
+                    <p><strong>Food donations:</strong> {institution.foodAvailability}</p>
+                </article>
+            </template>
+        </div>
+    </template>
+    <template if:false={hasFilteredInstitutions}>
+        <div class="empty-state"><h3>No institutions found</h3><p>Try a different search or filter.</p></div>
+    </template>
+</template>
+
+<template if:true={isDonateFood}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Donate Surplus Food</h1>
+            <p class="subtitle">Share surplus food with verified institutions accepting donations.</p>
+        </div>
+    </header>
+
+    <template if:true={foodMessage}><p class="success-message food-feedback">{foodMessage}</p></template>
+    <template if:false={hasSelectedFoodInstitution}>
+        <section class="content-card food-institution-browser">
+            <div class="section-heading">
+                <div>
+                    <h2>Choose a Receiving Institution</h2>
+                    <p>Select a verified institution that is actively accepting food donations.</p>
+                </div>
+            </div>
+            <div class="filter-bar food-institution-filters">
+                <lightning-input type="search" label="Search by institution name" value={foodInstitutionSearch} onchange={handleFoodInstitutionSearch}></lightning-input>
+                <lightning-input type="search" label="Filter by city" value={foodInstitutionCity} onchange={handleFoodInstitutionCity}></lightning-input>
+            </div>
+            <template if:true={institutionsLoading}><div class="empty-state"><p>Loading institutions...</p></div></template>
+            <template if:true={institutionsError}><div class="empty-state"><h3>Unable to load institutions</h3><p>{institutionsError}</p></div></template>
+            <template if:true={hasFilteredFoodInstitutions}>
+                <div class="institution-card-grid">
+                    <template for:each={filteredFoodInstitutions} for:item="institution">
+                        <article class="institution-card" key={institution.recordId}>
+                            <div class="institution-card-header">
+                                <div>
+                                    <h3>{institution.name}</h3>
+                                    <span class="institution-type-badge">{institution.institutionType}</span>
+                                </div>
+                                <span class="active-badge">Active Now</span>
+                            </div>
+                            <p class="institution-detail"><strong>Location:</strong> {institution.locationLabel}</p>
+                            <p class="institution-detail"><strong>Pickup window:</strong> {institution.activeHoursLabel}</p>
+                            <p class="institution-description">{institution.description}</p>
+                            <button type="button" class="primary-btn" data-record-id={institution.recordId} onclick={handleFoodInstitutionSelect}>Select &amp; Donate Food</button>
+                        </article>
+                    </template>
+                </div>
+            </template>
+            <template if:false={hasFilteredFoodInstitutions}>
+                <div class="empty-state"><h3>No active institutions found</h3><p>Try a different institution name or city.</p></div>
+            </template>
+        </section>
+    </template>
+
+    <template if:true={hasSelectedFoodInstitution}>
+    <section class="content-card donation-form">
+        <div class="selected-institution-banner">
+            <div>
+                <p class="eyebrow">RECEIVING INSTITUTION</p>
+                <h2>{selectedFoodInstitution.name}</h2>
+                <p>{selectedFoodInstitution.institutionType} · {selectedFoodInstitution.city}, {selectedFoodInstitution.state}</p>
+            </div>
+            <button type="button" class="secondary-btn" onclick={handleChangeFoodInstitution}>← Change Institution</button>
+        </div>
+
+        <h2>Food Donation Details</h2>
+
+        <lightning-input label="Food Donation Name" value={foodName} onchange={handleFoodName} required></lightning-input>
+        <lightning-combobox label="Food Category" value={foodCategory} options={foodCategoryOptions} onchange={handleFoodCategory} required></lightning-combobox>
+
+        <div class="two-col-inputs">
+            <lightning-input type="number" min="1" label="Quantity" value={foodQuantity} onchange={handleFoodQuantity} required></lightning-input>
+            <lightning-combobox label="Unit" value={foodUnit} options={foodUnitOptions} onchange={handleFoodUnit} required></lightning-combobox>
+        </div>
+
+        <lightning-radio-group label="Handover Mode" name="handoverMode" options={handoverModeOptions} value={foodHandoverMode} onchange={handleFoodHandoverMode} type="radio"></lightning-radio-group>
+        <template if:true={isPickupRequested}>
+            <lightning-input label="Pickup Address" value={foodPickupAddress} onchange={handleFoodPickupAddress} required></lightning-input>
+        </template>
+        <lightning-input type="datetime" label="Available Until" value={foodAvailableUntil} onchange={handleFoodAvailableUntil} required></lightning-input>
+        <lightning-input type="tel" label="Contact Phone" value={foodContactPhone} onchange={handleFoodContactPhone}></lightning-input>
+        <lightning-textarea label="Additional Instructions" value={foodDescription} onchange={handleFoodDescription}></lightning-textarea>
+
+        <template if:true={foodError}><p class="error-message">{foodError}</p></template>
+
+        <div class="form-actions">
+            <button type="button" class="primary-btn" onclick={handleFoodSubmit} disabled={foodSubmitting}>Submit Food Donation</button>
+        </div>
+
+        <h3 class="section-subtitle">Your Food Donations</h3>
+        <template if:true={myFoodDonationsLoading}><div class="empty-state"><p>Loading food donations...</p></div></template>
+        <template if:true={myFoodDonationsError}><div class="empty-state"><p>{myFoodDonationsError}</p></div></template>
+        <template for:each={myFoodDonations} for:item="donation">
+            <article class="record-row" key={donation.recordId}>
+                <div><h3>{donation.name}</h3><p>{donation.institutionName} · {donation.category}</p><p>{donation.quantity} {donation.unit} · {donation.status}</p></div>
+                <template if:true={donation.canCancel}><button type="button" class="secondary-btn" data-record-id={donation.recordId} onclick={handleCancelFoodDonation}>Cancel</button></template>
+            </article>
+        </template>
+    </section>
+    </template>
+</template>
+
+<template if:true={isMyDonations}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>My Donations</h1>
+            <p class="subtitle">Track your donation history and progress.</p>
+        </div>
+    </header>
+
+    <div class="filter-bar">
+        <lightning-input type="search" label="Search donations" value={donationSearch} onchange={handleDonationSearch}></lightning-input>
+        <lightning-combobox label="Status" value={donationStatusFilter} options={donationStatusOptions} onchange={handleDonationStatus}></lightning-combobox>
+    </div>
+
+    <template if:true={myDonationsLoading}><div class="empty-state"><p>Loading donations...</p></div></template>
+    <template if:true={myDonationsError}><div class="empty-state"><h3>Unable to load donations</h3><p>{myDonationsError}</p></div></template>
+    <template if:true={hasFilteredDonations}>
+        <div class="needs-list">
+            <template for:each={filteredDonations} for:item="donation">
+                <article class="need-item" key={donation.recordId}>
+                    <h3>{donation.name}</h3>
+                    <p><strong>Institution:</strong> {donation.institutionName}</p>
+                    <p><strong>Type:</strong> {donation.donationType}</p>
+                    <p><strong>Status:</strong> {donation.donationStatus}</p>
+                    <p><strong>Delivery:</strong> {donation.deliveryStatus}</p>
+                    <template if:true={donation.quantity}><p><strong>Quantity:</strong> {donation.quantity}</p></template>
+                    <template if:true={donation.amount}><p><strong>Amount:</strong> ₹{donation.amount}</p></template>
+                    <template if:true={donation.canCancel}><button type="button" class="secondary-btn" data-record-id={donation.recordId} onclick={handleCancelDonationRecord}>Cancel</button></template>
+                </article>
+            </template>
+        </div>
+    </template>
+    <template if:false={hasFilteredDonations}><div class="empty-state"><h3>No donations found</h3><p>Try a different search or status filter.</p></div></template>
+
+    <section class="content-card food-donations-history">
+        <div class="section-heading">
+            <div>
+                <h2>Food Donations</h2>
+                <p>Your donated food items and their pickup status.</p>
+            </div>
+        </div>
+        <template if:true={myFoodDonationsLoading}><div class="empty-state"><p>Loading food donations...</p></div></template>
+        <template if:true={myFoodDonationsError}><div class="empty-state"><h3>Unable to load food donations</h3><p>{myFoodDonationsError}</p></div></template>
+        <template if:true={hasFoodDonations}>
+            <div class="needs-list">
+                <template for:each={foodDonationItems} for:item="donation">
+                    <article class="need-item food-donation-item" key={donation.recordId}>
+                        <div class="food-donation-heading">
+                            <div>
+                                <h3>{donation.name}</h3>
+                                <p><strong>Category:</strong> {donation.category}</p>
+                            </div>
+                            <span class={donation.statusClass}>{donation.status}</span>
+                        </div>
+                        <p><strong>Receiving Institution:</strong> {donation.institutionName}</p>
+                        <template if:true={donation.institutionPhone}>
+                            <p><strong>Institution Phone:</strong> {donation.institutionPhone}</p>
+                        </template>
+                        <p><strong>Quantity:</strong> {donation.quantity} {donation.unit}</p>
+                        <p><strong>Handover / Pickup Mode:</strong> {donation.pickupAddress}</p>
+                        <p><strong>Available Until:</strong> {donation.availableUntilLabel}</p>
+                        <template if:true={donation.canCancel}>
+                            <button type="button" class="secondary-btn" data-record-id={donation.recordId} onclick={handleCancelFoodDonation}>Cancel</button>
+                        </template>
+                    </article>
+                </template>
+            </div>
+        </template>
+        <template if:false={hasFoodDonations}>
+            <template if:false={myFoodDonationsLoading}>
+                <div class="empty-state"><h3>No food donations yet</h3><p>Your food donations will appear here.</p></div>
+            </template>
+        </template>
+    </section>
+</template>
+
+<template if:true={isNotifications}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Notifications</h1>
+            <p class="subtitle">Stay updated on your contributions.</p>
+        </div>
+    </header>
+
+    <template if:true={notificationsLoading}><div class="empty-state"><p>Loading notifications...</p></div></template>
+    <template if:true={notificationsError}><div class="empty-state"><h3>Unable to load notifications</h3><p>{notificationsError}</p></div></template>
+    <template for:each={notifications} for:item="notification">
+        <article class="record-row" key={notification.recordId}>
+            <div><h3>{notification.title}</h3><p>{notification.message}</p><p>{notification.createdDate}</p></div>
+        </article>
+    </template>
+    <template if:false={hasNotifications}><div class="empty-state"><h3>No notifications yet</h3><p>Updates about your donations will appear here.</p></div></template>
+</template>
+
+<template if:true={isAccount}>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">DONOR PORTAL</p>
+            <h1>Donor Account</h1>
+            <p class="subtitle">Your HopeBridge account details.</p>
+        </div>
+    </header>
+    <section class="content-card">
+        <h2>{donorName}</h2>
+        <p>Signed-in donor account</p>
+    </section>
+</template>
+
+</main>
+</div>
+</template>

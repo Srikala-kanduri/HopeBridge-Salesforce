@@ -1,0 +1,77 @@
+
+:host {
+    display: block;
+}
+
+.navbar {
+    min-height: 66px;
+    padding: 0 5%;
+    background: #3E5159;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-actions button {
+    cursor: pointer;
+    border-radius: 22px;
+    padding: 9px 20px;
+    font-family: inherit;
+}
+
+.login-btn {
+    background: transparent;
+    border: 1px solid #FFFFFF;
+    color: #FFFFFF;
+}
+
+.register-btn {
+    background: #7A4574;
+    border: 1px solid #7A4574;
+    color: #FFFFFF;
+}
+
+@media screen and (max-width: 600px) {
+    .navbar {
+        flex-wrap: wrap;
+        padding: 16px 5%;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    .nav-actions button {
+        padding: 8px 12px;
+    }
+}
